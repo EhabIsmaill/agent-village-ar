@@ -1,37 +1,19 @@
 // the hooded shadow of the blood moon, plus smoke and spray
 const rand=(a,b)=>a+Math.random()*(b-a);
-export function makeAir(T,{inner,U,P,MT,V}){
- /* where the roofs are: the ridge line of every house, read from the houses themselves */
- const R=[];for(const n of['hall','tower','linkedin','dojo','nutrition','pe','workshop','qa','doctor','email']){const q=P[n];if(!q)continue;const a=q.children[0].children[0].geometry.attributes.position,N=a.count;let top=0;for(let i=0;i<N;i++)top=Math.max(top,a.getY(i)/16);
-  for(const[lo,hi]of n=='hall'||n=='tower'?[[.86,1],[.42,.62]]:[[.78,1]]){let best=null;for(let k=0;k<8;k++){const c=Math.cos(k*Math.PI/8),s=Math.sin(k*Math.PI/8);let u0=1e9,u1=-1e9;for(let i=0;i<N;i+=2){const y=a.getY(i)/16;if(y<top*lo||y>top*hi)continue;const u=(a.getX(i)*c+a.getZ(i)*s)/16;u0=Math.min(u0,u);u1=Math.max(u1,u)}if(u1-u0>(best?.w||0))best={c,s,u0,u1,w:u1-u0}}
-   if(!best||best.w<24)continue;const{c,s,u0,u1}=best,B=Math.max(5,Math.round((u1-u0)/11)),L=Array.from({length:B},()=>null);for(let i=0;i<N;i++){const y=a.getY(i)/16;if(y<top*lo||y>top*hi)continue;const x=a.getX(i)/16,z=a.getZ(i)/16,b=Math.min(B-1,Math.max(0,Math.floor((x*c+z*s-u0)/(u1-u0)*B)));if(!L[b]||y>L[b][1])L[b]=[x,y,z]}const l=L.filter(Boolean).map(v=>V(...v));if(l.length>3)R.push({n,l:new T.CatmullRomCurve3(l,false,'centripetal'),len:l.reduce((d,v,i)=>i?d+v.distanceTo(l[i-1]):0,0),c:l[l.length>>1]})}}
- /* his own outline, eight moments of the cloak */
- const S=256,cv=document.createElement('canvas');cv.width=S*4;cv.height=S*2;const x=cv.getContext('2d');
- // his cloak and collar as they were, with running legs so he reads as a person from every side
- const cape=t=>{const a=.05*Math.sin(t),b=.06*Math.sin(t+1.3),c=.05*Math.sin(t+2.4);return new Path2D(`M.16,.25 C-.08,.21 -.36,${.25+a} -.74,${.31+a} L-.58,${.41+b} L-.72,${.50+b} L-.46,${.55+c} L-.52,${.68+c} C-.28,.64 -.08,.64 .02,.66 L.24,.42Z`)};
- for(let i=0;i<8;i++){const t=i/8*6.283,L=[];const p=new Path2D();p.addPath(cape(t));p.addPath(new Path2D('M.12,.24 L.30,.27 L.27,.46 L.20,.68 L.0,.68 L.03,.42Z'));p.ellipse(.25,.15,.095,.115,.2,0,7);p.addPath(new Path2D('M.30,.06 Q.16,-.02 .08,.08 L-.02,.12 L.07,.16 L.0,.25 L.12,.24 L.2,.28Z M.10,.31 L.06,.18 L.18,.25 L.31,.25 L.37,.19 L.36,.32 L.22,.38Z'));
-  for(const q of[0,Math.PI]){const u=t+q,kx=.12+.15*Math.cos(u)+.05,ky=.82-.05*Math.max(0,Math.sin(u)),fx=.10+.27*Math.cos(u)-.10*Math.max(0,Math.sin(u)),fy=.975-.17*Math.max(0,Math.sin(u));L.push([kx,ky,fx,fy])}
-  const legs=(w,c)=>{x.strokeStyle=c;x.lineCap=x.lineJoin='round';for(const[a,b,f,g]of L){x.lineWidth=w+.035;x.beginPath();x.moveTo(.10,.62);x.lineTo(a,b);x.stroke();x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(f,g);x.lineTo(f+.07,g);x.stroke()}};
-  x.setTransform(S*.6,0,0,S*.9,(i%4)*S+S*.55,(i>>2)*S+S*.05);legs(.085,'#d01c28');x.strokeStyle='#d01c28';x.lineWidth=.026;x.lineJoin='round';x.stroke(p);x.fillStyle='#080104';x.fill(p);legs(.06,'#080104')}
- const tx=new T.CanvasTexture(cv);tx.colorSpace=T.NoColorSpace;tx.flipY=false;tx.premultiplyAlpha=true;
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3).setUsage(T.DynamicDrawUsage));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(8),2).setUsage(T.DynamicDrawUsage));g.setIndex([0,1,2,2,1,3]);
- const eU={value:0},m=new T.Mesh(g,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{b:{value:tx},e:eU,al:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D b;uniform float e,al;varying vec2 u;void main(){vec4 c=texture2D(b,u);vec2 q=fract(u*vec2(4.,2.));q=(q-vec2(.55,.05))/vec2(.6,.9);float k=smoothstep(.05,.02,length((q-vec2(.255,.15))*vec2(1.,1.9)))+smoothstep(.045,.018,length((q-vec2(.325,.145))*vec2(1.,1.9)));c=mix(c,vec4(1.,.16,.2,1.),min(1.,k)*e*c.a);gl_FragColor=c*al;}`}));m.frustumCulled=false;m.renderOrder=4;m.visible=false;inner.add(m);
+import{makeShadow,ROUTES_ as SHD_R}from'./shadow.js';
+export function makeAir(T,{inner,U,V,WIN}){
  /* soft puffs */
  const N=150,pp=new Float32Array(N*3),pc=new Float32Array(N*4),ps=new Float32Array(N),L=[];const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pp,3).setUsage(T.DynamicDrawUsage));G.setAttribute('c',new T.BufferAttribute(pc,4).setUsage(T.DynamicDrawUsage));G.setAttribute('s',new T.BufferAttribute(ps,1).setUsage(T.DynamicDrawUsage));
  const pU={value:1},pts=new T.Points(G,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{ps:pU},vertexShader:'attribute vec4 c;attribute float s;uniform float ps;varying vec4 v;void main(){v=c;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(220.,s*ps*length(modelViewMatrix[0].xyz)/-p.z);}',fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=1.-d;gl_FragColor=vec4(v.rgb,v.a*a*a*(3.-2.*a));}'}));pts.frustumCulled=false;pts.renderOrder=5;inner.add(pts);
  const puff=(p,n,c,o={})=>{for(let i=0;i<n&&L.length<N;i++)L.push({x:p.x+rand(-1,1)*(o.w??9),y:p.y+rand(-1,1)*(o.h??9),z:p.z+rand(-1,1)*(o.d??9),vx:rand(-1,1)*(o.v??14)+(o.wx||0),vy:rand(.3,1)*(o.up??16),vz:rand(-1,1)*(o.v??14)+(o.wz||0),a:0,life:rand(.7,1.3)*(o.life||.8),r:rand(.7,1.3)*(o.r||20),c,al:o.al??.8})};
- const A={st:'wait',wait:2.5,seq:[],i:0},near=f=>{const c=R.filter(r=>r!==f).sort((a,b)=>a.c.distanceTo(f.c)-b.c.distanceTo(f.c));return c[(Math.random()*Math.min(4,c.length))|0]};
- const start=r=>{Object.assign(A,{st:'run',r,dir:Math.random()<.5?1:-1,u:0,hold:Math.random()<.5?rand(.35,.9):0,at:rand(.35,.65),sp:rand(95,150)/r.len});eU.value=0;puff(r.l.getPointAt(A.dir>0?0:1),9,[.05,.01,.02],{r:26})};
- const H=60,p=V(),q=V();let fT=0,sT=0;
+ const SHD=makeShadow(T);Object.assign(U,{aT:{value:SHD.tx},aR:{value:SHD.rect},aOn:{value:0}});const p=V();let fT=0,near=null;
+ /* from the picture to the wall the window is on */
+ const to3=(x,y,r)=>{const w=WIN[r];return p.set(w.c[0]+w.t[0]*(x-w.p[0])+w.n[0]*7,w.c[1]+(w.p[1]-y),w.c[2]+w.t[2]*(x-w.p[0])+w.n[2]*7)};
+ const routeOf=(x,y)=>{let o=0,d=1e9;SHD_R.forEach(([x0,x1,a,b],i)=>{const q=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(a-y,0,y-b));if(q<d){d=q;o=i}});return o};
  function step(now,dt,eye,mode){
-  if(mode!='blood'){m.visible=false;A.st='wait';A.wait=1.8}
-  else if(A.st=='wait'){m.visible=false;if((A.wait-=dt)<=0){let r=R[(Math.random()*R.length)|0];A.seq=[r];for(let k=0,n=1+(Math.random()*3|0);k<n;k++)A.seq.push(r=near(r));A.i=0;start(A.seq[0])}}
-  else{const still=A.hold>0&&A.u>=A.at;if(still)A.hold-=dt;else A.u+=A.sp*dt;eU.value+=((still?1:.25)-eU.value)*Math.min(1,dt*9);
-   if(A.u>=1){A.r.l.getPointAt(A.dir>0?1:0,p);puff(p,12,[.05,.01,.02],{r:28});m.visible=false;if(++A.i<A.seq.length)start(A.seq[A.i]);else{A.st='wait';A.wait=rand(4,10)}}
-   else{const u=A.dir>0?A.u:1-A.u;A.r.l.getPointAt(u,p);A.r.l.getTangentAt(u,q).multiplyScalar(A.dir);p.y-=4;const dx=eye.x-p.x,dz=eye.z-p.z,l=Math.hypot(dx,dz)||1,rx=dz/l,rz=-dx/l,f=q.x*rx+q.z*rz>=0?1:-1,W=H*(1/.6)*.9/.9,h=H/.9,fr=(now/75|0)%8,c=fr%4/4,r=(fr>>2)/2,bob=still?0:Math.abs(Math.sin(now*.016))*3;
-    const X0=-.55*W*f,X1=.45*W*f,a=g.attributes.position,t=g.attributes.uv;a.setXYZ(0,p.x+rx*X0,p.y+h*1+bob,p.z+rz*X0);a.setXYZ(1,p.x+rx*X0,p.y+bob,p.z+rz*X0);a.setXYZ(2,p.x+rx*X1,p.y+h+bob,p.z+rz*X1);a.setXYZ(3,p.x+rx*X1,p.y+bob,p.z+rz*X1);t.setXY(0,c,r);t.setXY(1,c,r+.5);t.setXY(2,c+.25,r);t.setXY(3,c+.25,r+.5);a.needsUpdate=t.needsUpdate=true;m.visible=true;if(!still&&Math.random()<dt*14)puff(V(p.x-q.x*18,p.y+16,p.z-q.z*18),1,[.06,.01,.02],{r:15,al:.55,w:4})}}
+  if(mode=='blood'){SHD.step(now/1000,dt);U.aOn.value=SHD.on?1:0;for(const w of SHD.wisps)if(w.on&&!w.seen){w.seen=1;const x=+w.a.cx,y=+w.a.cy;if(Number.isFinite(x)){const q=to3(x,y,routeOf(x,y));puff(q,1,[.07,.024,.03],{r:11,al:.6,w:2,h:2,d:2,v:7,up:9,life:.6})}else w.seen=0}else if(!w.on)w.seen=0}else U.aOn.value=0;
   // spray where the water lands, smoke from the kitchen
   fT-=dt;if(fT<0){fT=.055;const k=U.tint.value;puff({x:591+rand(-34,34),y:10,z:-516},1,[.86*Math.min(1,k.x+.12),.93*Math.min(1,k.y+.12),Math.min(1,k.z+.1)],{r:34,al:.34,up:34,v:9,wz:12,life:1.5})}
   let n=0;for(let i=L.length-1;i>=0;i--){const e=L[i];e.a+=dt;if(e.a>e.life){L.splice(i,1);continue}e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vx*=1-dt*.8;e.vz*=1-dt*.8}
   for(const e of L){const k=e.a/e.life;pp.set([e.x,e.y,e.z],n*3);pc.set([...e.c,e.al*Math.min(1,k*6)*(1-k)],n*4);ps[n]=e.r*(.6+k*.9);n++}G.setDrawRange(0,n);for(const k of['position','c','s'])G.attributes[k].needsUpdate=true}
- return{step,puff,pU,A,R,m,start}}
+ return{step,puff,pU,SHD}}

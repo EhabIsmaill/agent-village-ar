@@ -1,4 +1,4 @@
-const V='village-2',F=['./','air.js','app.js','chars.json','chars.webp','g_blood.webp','g_day.webp','g_night.webp','g_sunset.webp','grass.bin','ground.js','icon-192.png','icon-512.png','index.html','m1.png','m2.png','manifest.webmanifest','rooms.js','three.module.min.js','tile.webp','village.bin','village.json','walk.js','wave.png'];
+const V='village-3',F=['./','air.js','app.js','chars.json','chars.webp','g_blood.webp','g_day.webp','g_night.webp','g_sunset.webp','grass.bin','ground.js','icon-192.png','icon-512.png','index.html','m1.png','m2.png','manifest.webmanifest','rooms.js','shadow.js','three.module.min.js','tile.webp','village.bin','village.json','walk.js','wave.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // newest version when there is a connection, the saved one when there is not
