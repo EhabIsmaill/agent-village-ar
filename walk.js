@@ -43,7 +43,7 @@ const KB = {
   'Email':           { who: 'the Inbox & Email Manager', what: 'the messenger post house. Every message is sorted, answered or escalated here', spot: 'just inside the main gate' },
   'LinkedIn':        { who: 'the LinkedIn Expert', what: 'the networking guild house. Your profile, posts and connections are handled here', spot: 'west of the town square' },
   'Researcher':      { who: 'the Elite Researcher', what: 'the library observatory with the telescope. Deep research and fact-checking happen here', spot: 'the north-west corner, under the cliff' },
-  'Doctor':          { who: 'the Diabetes Doctor', what: 'the clinic with the blue awnings. Your health questions and glucose trends live here', spot: 'south-west of the square' },
+  'Doctor':          { who: 'the Doctor', what: 'the clinic with the blue awnings. Your health questions live here', spot: 'south-west of the square' },
   'Nutrition':       { who: 'the Nutrition & Carb Coach', what: 'the farmhouse kitchen. Meals, carbs and nutrition are calculated here', spot: 'the far south-west, beside the vegetable fields' },
   'QA Engineer':     { who: 'the Elite QA Engineer', what: 'the inspection fort with the giant lens. Nothing ships without passing here', spot: 'the east side, by the lower bridge' },
   'Prompt Engineer': { who: 'the Elite AI Prompting Engineer', what: 'the scriptorium on stilts over the pond. Every prompt is written and sharpened here', spot: 'the north-east, beside the waterfall' },
